@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>สมุดแต้มกรุงเก่า</title>
+<meta name="claude:search" content="เว็บสะสมแต้มเที่ยวอยุธยาแบบ 4 เซ็ท ธีมย้อนยุค ภาษาไทย อังกฤษ จีน สแกน QR เพื่อลุ้นแต้มเซอร์ไพรส์ และเก็บรูปถ่าย">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1c1b3a;--r:#d7263d;--b:#1b4fbf;--y:#ffd23f;--g:#157a44;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:#f7f9fc;color:var(--ink);font:400 17px/1.55 'Chakra Petch',sans-serif}
+main{max-width:920px;margin:auto;padding:16px}
+.stripe{height:24px;background:linear-gradient(var(--r) 25%,var(--y) 0 50%,var(--g) 0 75%,var(--b) 0)}
+h1{font-size:clamp(32px,8vw,56px);margin:8px 0;color:var(--r);text-shadow:3px 3px 0 var(--y);line-height:1.3}
+h2{margin:0;font-size:24px;color:var(--c)}
+.box,.card,.set{background:#fff;border:3px solid var(--ink);padding:14px}
+.box{box-shadow:6px 6px 0 var(--b)}.set{margin-top:28px;border-top:14px solid var(--c);box-shadow:6px 6px 0 var(--c)}
+.score{font-size:46px;font-weight:700}
+button,.btn,input{font:600 16px 'Chakra Petch',sans-serif;border:3px solid var(--ink);padding:8px 12px;background:#fff;color:var(--ink)}
+button,.btn{background:var(--y);cursor:pointer;display:inline-block;text-align:center;text-decoration:none}
+button[aria-pressed=true]{background:var(--b);color:#fff}
+input[type=file]{position:absolute;opacity:0;width:1px}.btn:focus-within{outline:3px solid var(--b);outline-offset:3px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:12px}
+.card{display:flex;flex-direction:column;gap:6px}.card h3{margin:0;font-size:19px}
+.card img,.slot img,.slot svg{width:100%;height:100%;object-fit:cover}
+.card img{aspect-ratio:4/3}
+.got{color:var(--g);font-weight:700;font-size:20px}
+.slot{border:3px dashed var(--b);overflow:hidden;margin:10px 0}.hero{aspect-ratio:8/3}.mini{width:96px;height:96px;margin:0}
+.head{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.sun{animation:bob 3s steps(6) infinite}.boat{animation:sail 9s steps(36) infinite}.blink{animation:blink 1.2s steps(2) infinite}.spin{animation:spin 4s steps(12) infinite;transform-origin:50px 50px}
+@keyframes bob{50%{transform:translateY(8px)}}@keyframes sail{from{transform:translateX(-80px)}to{transform:translateX(420px)}}@keyframes blink{50%{opacity:.15}}@keyframes spin{to{transform:rotate(360deg)}}
+#pop{position:fixed;inset:0;background:#1c1b3acc;display:grid;place-items:center;padding:20px;z-index:5}#pop[hidden]{display:none}
+#pop div{background:#fff;border:6px solid var(--r);box-shadow:10px 10px 0 var(--y);padding:28px;text-align:center;animation:in .6s steps(6)}
+#pop b{display:block;font-size:96px;color:var(--b);line-height:1.2}@keyframes in{from{transform:scale(.1) rotate(-20deg)}}
+.qr{background:#fff;border:3px solid #000;padding:10px;text-align:center}.qr img{width:100%;image-rendering:pixelated}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media print{.hide,.stripe{display:none}.qr{break-inside:avoid}}
+</style></head><body>
+<div class="stripe"></div>
+<main>
+<div class="row hide" id="langs"></div>
+<h1 data-t="title"></h1><p data-t="sub"></p>
+<div id="home">
+<div id="hero"></div>
+<section class="box"><div data-t="total"></div><div class="score" id="score"></div>
+<div class="row"><label class="btn"><span data-t="scan"></span><input type="file" accept="image/*" capture="environment" id="scan"></label>
+<input id="code" size="10" aria-label="code"><button id="ok" data-t="claim"></button></div>
+<p id="msg" role="status"></p></section>
+<div id="list"></div>
+<p class="row"><a class="btn" href="#qr" data-t="signs"></a></p>
+</div>
+<div id="qr" hidden><p class="hide"><a class="btn" href="#home" data-t="back"></a></p><div class="grid" id="qrs"></div></div>
+</main>
+<div class="stripe"></div>
+<div id="pop" hidden><div><span data-t="surprise"></span><b id="pn"></b><p id="pp"></p><button id="close" data-t="ok"></button></div></div>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+const T={title:['สมุดแต้มกรุงเก่า','Old Capital Stamp Book','古都集点册'],sub:['เที่ยวอยุธยา สแกนลุ้นแต้มเซอร์ไพรส์ และถ่ายรูปเก็บไว้','Explore Ayutthaya, scan for surprise points and keep your photos','游大城，扫码赢惊喜积分，拍照留念'],
+total:['แต้มสะสมของฉัน','My points','我的积分'],scan:['📷 ถ่าย QR','📷 Scan QR','📷 扫二维码'],claim:['ใช้รหัส','Use code','输入代码'],signs:['ป้าย QR สำหรับสถานที่','QR signs for venues','场所二维码'],back:['กลับ','Back','返回'],surprise:['เซอร์ไพรส์! คุณได้','Surprise! You got','惊喜！你获得了'],ok:['เก็บแต้ม','Keep points','收下积分'],
+pts:['แต้ม','points','分'],set:['เซ็ทที่','Set','套装'],photo:['ถ่ายรูปที่นี่','Add my photo','上传照片'],gfx:['ใส่รูปกราฟิก','Add graphic','添加图片'],got:['✔ สะสมแล้ว','✔ Collected','✔ 已收集'],soon:['ที่ว่าง รอเพิ่มสถานที่','Open slot for another place','预留位置'],bad:['ไม่พบรหัสนี้ ลองอีกครั้ง','Code not found. Try again','代码无效，请重试'],dup:['สะสมที่นี่แล้ว','Already collected','已经收集过了'],noqr:['อ่าน QR ไม่ได้ ถ่ายใหม่หรือกรอกรหัส','Could not read the QR. Retake or type the code','无法识别二维码，请重拍或输入代码'],nosave:['เครื่องนี้บันทึกข้อมูลไม่ได้','This device cannot save your data','本设备无法保存数据']};
+const SETS=[[['CW5R',3,'วัดไชยวัฒนาราม','Wat Chaiwatthanaram','柴瓦塔那兰寺'],['RM3E',1,'เรือนมยุรา','Ruean Mayura','Ruean Mayura 泰式餐饮'],['JP2V',1,'หมู่บ้านญี่ปุ่น','Japanese Village','日本村']],
+[['MH8K',2,'วัดมหาธาตุ','Wat Mahathat','玛哈泰寺'],['BS4M',2,'Busaba Cafe & Bake Lab','Busaba Cafe & Bake Lab','Busaba 咖啡烘焙馆'],['CS6P',2,'พิพิธภัณฑสถานแห่งชาติเจ้าสามพระยา','Chao Sam Phraya National Museum','昭三帕耶国家博物馆']],
+[['PS3N',2,'วัดพระศรีสรรเพชญ์','Wat Phra Si Sanphet','帕席桑碧寺'],['BK7Q',3,'บ้านข้าวหนม','Baan Khao Nhom','Baan Khao Nhom 甜品屋'],['TY1F',3,'พิพิธภัณฑ์ล้านของเล่น','Million Toy Museum','百万玩具博物馆']],
+[['YC6D',1,'วัดใหญ่ชัยมงคล','Wat Yai Chai Mongkhon','崖差蒙空寺'],['BH8A',1,'Bakehouse Ayutthaya','Bakehouse Ayutthaya','Bakehouse 大城烘焙店']]];
+const C=['var(--r)','var(--b)','var(--g)','#a85400'],all=SETS.flat(),$=id=>document.getElementById(id);
+let L=0,S={got:{},pic:{}},M='';
+try{S=Object.assign(S,JSON.parse(localStorage.getItem('ay')));L=+localStorage.getItem('ayL')||0}catch(e){}
+const t=k=>T[k][L];
+const say=k=>{M=k;$('msg').textContent=k?t(k):''};
+const save=()=>{try{localStorage.setItem('ay',JSON.stringify(S))}catch(e){say('nosave')}};
+const HERO=`<svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges" aria-hidden="true"><path fill="#aee0ff" d="M0 0h400v150H0z"/><g class="sun"><circle cx="320" cy="38" r="22" fill="#ffd23f"/></g><path fill="#d7263d" d="M70 105V85h15V65h10V40h5V20h4v20h5v25h10v20h15v20zM160 105V90h12V75h8V55h4v20h8v15h12v15zM25 105V90h10V72h4v18h10v15z"/><path fill="#157a44" d="M0 105h400v8H0z"/><path fill="#1b4fbf" d="M0 113h400v37H0z"/><path class="blink" stroke="#fff" stroke-width="3" d="M20 125h30M130 138h40M250 122h30M330 140h35"/><g class="boat"><path fill="#1c1b3a" d="M0 122h60l-10 12H10z"/><path fill="#ffd23f" d="M25 98h4v24h-4zM29 100l20 18H29z"/></g></svg>`;
+const ICONS=[['#ffd23f','M50 8L61 38H93L67 57L77 89L50 70L23 89L33 57L7 38H39Z'],['#d7263d','M50 88L10 45V25L30 12L50 28L70 12L90 25V45Z'],['#157a44','M50 5L62 26L86 15L76 40L97 50L76 60L86 85L62 74L50 95L38 74L14 85L24 60L3 50L24 40L14 15L38 26Z'],['#1b4fbf','M35 10H65V35H90V65H65V90H35V65H10V35H35Z']];
+const slot=(k,cls,def)=>`<div class="slot ${cls}">${S.pic[k]?`<img src="${S.pic[k]}" alt="">`:def}</div>`;
+const up=(k,label)=>`<label class="btn">${label}<input type="file" accept="image/*" data-p="${k}"></label>`;
+function draw(){
+document.documentElement.lang=['th','en','zh'][L];
+$('langs').innerHTML=['ไทย','English','中文'].map((n,i)=>`<button data-l="${i}" aria-pressed="${i==L}">${n}</button>`).join('');
+document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));say(M);
+$('score').textContent=all.reduce((s,p)=>s+(S.got[p[0]]?p[1]:0),0)+' '+t('pts');
+$('hero').innerHTML=slot('g0','hero',HERO)+`<p class="row">${up('g0',t('gfx'))}</p>`;
+$('list').innerHTML=SETS.map((s,i)=>`<section class="set" style="--c:${C[i]}"><div class="head"><div><h2>${t('set')} ${i+1}</h2><b>${s.filter(p=>S.got[p[0]]).length} / ${s.length}</b><br>${up('g'+(i+1),t('gfx'))}</div>${slot('g'+(i+1),'mini',`<svg viewBox="0 0 100 100" aria-hidden="true"><path class="spin" fill="${ICONS[i][0]}" stroke="#1c1b3a" stroke-width="4" d="${ICONS[i][1]}"/></svg>`)}</div><div class="grid">${s.map((p,j)=>`<article class="card"><h3>${j+1}. ${p[2+L]}</h3>${S.pic[p[0]]?`<img src="${S.pic[p[0]]}" alt="">`:''}${up(p[0],t('photo'))}${S.got[p[0]]?`<span class="got">${t('got')}</span>`:''}</article>`).join('')}${s.length<3?`<article class="card">${t('soon')}</article>`:''}</div></section>`).join('')}
+function claim(c){c=c.trim().toUpperCase().replace('AYUTTHAYA:','');const p=all.find(p=>p[0]==c);
+if(!p)return say('bad');if(S.got[c])return say('dup');
+S.got[c]=1;say('');save();draw();$('pn').textContent='+'+p[1];$('pp').textContent=t('pts')+' · '+p[2+L];$('pop').hidden=false;$('close').focus()}
+function load(file,size,cb){const i=new Image,u=URL.createObjectURL(file);i.onload=()=>{const k=Math.min(1,size/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;const x=c.getContext('2d');x.drawImage(i,0,0,c.width,c.height);cb(c,x);URL.revokeObjectURL(u)};i.onerror=()=>say('noqr');i.src=u}
+document.addEventListener('change',e=>{const el=e.target,f=el.files&&el.files[0];if(!f)return;
+if(el.id=='scan')load(f,1000,(c,x)=>{const d=x.getImageData(0,0,c.width,c.height),q=window.jsQR&&jsQR(d.data,d.width,d.height);q?claim(q.data):say('noqr')});
+else if(el.dataset.p)load(f,480,c=>{S.pic[el.dataset.p]=c.toDataURL('image/jpeg',.7);save();draw()});
+el.value=''});
+$('langs').onclick=e=>{const l=e.target.dataset.l;if(l==null)return;L=+l;try{localStorage.setItem('ayL',L)}catch(x){}draw()};
+$('ok').onclick=()=>claim($('code').value);$('code').onkeydown=e=>{if(e.key=='Enter')$('ok').click()};
+$('close').onclick=()=>$('pop').hidden=true;
+function route(){const q=location.hash=='#qr';$('qr').hidden=!q;$('home').hidden=q}
+addEventListener('hashchange',route);draw();route();
+if(window.qrcode)$('qrs').innerHTML=all.map(p=>{const q=qrcode(0,'M');q.addData('AYUTTHAYA:'+p[0]);q.make();return `<div class="qr">${q.createImgTag(6,12)}<b>${p[2]}</b><br>${p[3]}<br>${p[4]}<br>สแกนลุ้นแต้ม / Scan for a surprise / 扫码有惊喜<br>${p[0]}</div>`}).join('');
+</script></body></html>
